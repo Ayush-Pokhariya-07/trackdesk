@@ -1,0 +1,470 @@
+openapi: 3.0.0
+info:
+  title: TrackDesk API
+  version: '1.0.0'
+  description: >-
+    Production-style Sprint & Bug Issue Tracker REST API built with Express,
+    MongoDB, Mongoose, and JWT authentication.
+servers:
+  - url: /
+    description: Current server
+tags:
+  - name: System
+    description: Service health and diagnostics
+  - name: Auth
+    description: User registration, login, and one-click demo access
+  - name: Issues
+    description: Authenticated sprint & bug issue management
+paths:
+  /health:
+    get:
+      tags:
+        - System
+      summary: Health Check
+      operationId: HealthCheck
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register User
+      operationId: RegisterUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterUserRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation or duplicate email error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login User
+      operationId: LoginUser
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginUserRequest'
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Missing email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/auth/demo:
+    post:
+      tags:
+        - Auth
+      summary: Demo Account Login (1-Click)
+      description: >-
+        Logs into (or auto-creates and seeds) the demo account
+        (`demo@trackdesk.dev`) with 6 realistic engineering bug tickets.
+      operationId: DemoLogin
+      security: []
+      responses:
+        '200':
+          description: Demo JWT issued and sample issues ensured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/v1/issues:
+    get:
+      tags:
+        - Issues
+      summary: Get All Issues
+      description: >-
+        Returns paginated issues owned by the authenticated user with optional
+        search, status/priority filtering, sorting, and overall status counts.
+      operationId: GetAllIssues
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Case-insensitive search across issue title and project
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, in-progress, resolved]
+          description: Filter by issue status
+        - in: query
+          name: priority
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+          description: Filter by issue priority
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [latest, oldest, priority]
+            default: latest
+          description: Sort order (latest, oldest, or logical priority severity)
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+          description: Items per page
+      responses:
+        '200':
+          description: Paginated list of issues with status counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuesListResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Issues
+      summary: Create Issue
+      operationId: CreateIssue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIssueRequest'
+      responses:
+        '201':
+          description: Issue created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/issues/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        description: MongoDB ObjectId of the issue
+    get:
+      tags:
+        - Issues
+      summary: Get Single Issue
+      operationId: GetIssue
+      responses:
+        '200':
+          description: Issue details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Issue not found or not owned by user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      tags:
+        - Issues
+      summary: Update Issue
+      operationId: UpdateIssue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateIssueRequest'
+      responses:
+        '200':
+          description: Updated issue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Issue not found or not owned by user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - Issues
+      summary: Delete Issue
+      operationId: DeleteIssue
+      responses:
+        '200':
+          description: Issue deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    example: Issue deleted
+        '401':
+          description: Missing or invalid JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Issue not found or not owned by user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    httpBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterUserRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: Priya Nair
+        email:
+          type: string
+          format: email
+          example: priya@trackdesk.dev
+        password:
+          type: string
+          minLength: 6
+          example: strongpass123
+    LoginUserRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: priya@trackdesk.dev
+        password:
+          type: string
+          example: strongpass123
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            name:
+              type: string
+              example: Alex Rivera (Demo)
+            email:
+              type: string
+              example: demo@trackdesk.dev
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    CreateIssueRequest:
+      type: object
+      required:
+        - title
+        - project
+      properties:
+        title:
+          type: string
+          example: Fix stale cache on user profile update
+        description:
+          type: string
+          example: Redis key is not invalidated when avatar URL changes.
+        project:
+          type: string
+          example: Auth Gateway
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+        status:
+          type: string
+          enum: [open, in-progress, resolved]
+          default: open
+    UpdateIssueRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        project:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, in-progress, resolved]
+      example:
+        status: resolved
+        priority: high
+    Issue:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6765319f8c2a1b0012a4b901
+        title:
+          type: string
+          example: Race condition in Stripe webhook idempotency lock
+        description:
+          type: string
+        project:
+          type: string
+          example: Billing Worker
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, in-progress, resolved]
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    IssueResponse:
+      type: object
+      properties:
+        issue:
+          $ref: '#/components/schemas/Issue'
+    IssuesListResponse:
+      type: object
+      properties:
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        count:
+          type: integer
+          example: 6
+        totalIssues:
+          type: integer
+          example: 6
+        numOfPages:
+          type: integer
+          example: 1
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 10
+        statusCounts:
+          type: object
+          properties:
+            open:
+              type: integer
+              example: 3
+            in-progress:
+              type: integer
+              example: 2
+            resolved:
+              type: integer
+              example: 1
+    ErrorResponse:
+      type: object
+      properties:
+        msg:
+          type: string
+          example: No issue with id 6765319f8c2a1b0012a4b901
+security:
+  - httpBearer: []

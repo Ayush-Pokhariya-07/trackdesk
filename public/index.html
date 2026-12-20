@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrackDesk — Sprint &amp; Bug Issue Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              slate: {
+                950: '#090d16',
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-400">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM3.75 7.5l8.25-4.5 8.25 4.5v9l-8.25 4.5-8.25-4.5v-9z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-semibold tracking-tight text-white">TrackDesk</span>
+              <span class="hidden sm:inline-flex items-center rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300 border border-slate-700">
+                v1.0
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Sprint &amp; Bug Issue Tracker</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="/api-docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500/60 hover:text-white"
+          >
+            <svg class="h-3.5 w-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+            </svg>
+            API Docs
+          </a>
+
+          <div id="header-user-controls" class="hidden items-center gap-2.5">
+            <span
+              id="header-user-name"
+              class="hidden sm:inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300"
+            ></span>
+            <button
+              id="logout-btn"
+              type="button"
+              class="rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/50 hover:text-rose-300"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <!-- Auth View -->
+      <section id="auth-view" class="mx-auto max-w-md pt-4 sm:pt-10">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 sm:p-8 shadow-2xl shadow-black/40">
+          <div class="mb-6 text-center">
+            <h1 class="text-2xl font-bold tracking-tight text-white">Welcome to TrackDesk</h1>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Triage engineering bugs, prioritize sprint blockers, and track resolution velocity.
+            </p>
+          </div>
+
+          <!-- 1-Click Demo CTA -->
+          <button
+            id="demo-login-btn"
+            type="button"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-60"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+            <span id="demo-btn-label">Try Demo Account (1-Click)</span>
+          </button>
+
+          <div class="my-6 flex items-center gap-3">
+            <div class="h-px flex-1 bg-slate-800"></div>
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">or with email</span>
+            <div class="h-px flex-1 bg-slate-800"></div>
+          </div>
+
+          <!-- Auth Tabs -->
+          <div class="mb-5 grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button
+              id="tab-login"
+              type="button"
+              class="rounded-lg py-2 text-xs font-semibold transition bg-slate-800 text-white"
+            >
+              Sign In
+            </button>
+            <button
+              id="tab-register"
+              type="button"
+              class="rounded-lg py-2 text-xs font-semibold transition text-slate-400 hover:text-slate-200"
+            >
+              Create Account
+            </button>
+          </div>
+
+          <div
+            id="auth-error"
+            class="mb-4 hidden rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+          ></div>
+
+          <form id="auth-form" class="space-y-4">
+            <div id="auth-name-group" class="hidden">
+              <label for="auth-name" class="mb-1.5 block text-xs font-medium text-slate-300">Full Name</label>
+              <input
+                id="auth-name"
+                type="text"
+                placeholder="Alex Rivera"
+                minlength="3"
+                maxlength="50"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="auth-email" class="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
+              <input
+                id="auth-email"
+                type="email"
+                required
+                placeholder="engineer@company.dev"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="auth-password" class="mb-1.5 block text-xs font-medium text-slate-300">Password</label>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minlength="6"
+                placeholder="At least 6 characters"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
+
+            <button
+              id="auth-submit-btn"
+              type="submit"
+              class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+            >
+              Sign In
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dashboard View -->
+      <section id="dashboard-view" class="hidden space-y-6">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <button
+            type="button"
+            data-summary-status="open"
+            class="group flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-left transition hover:border-sky-500/50"
+          >
+            <div>
+              <div class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+                Open
+              </div>
+              <div id="count-open" class="mt-2 text-3xl font-bold text-white">0</div>
+            </div>
+            <span class="rounded-xl bg-sky-500/10 p-3 text-sky-400 border border-sky-500/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-summary-status="in-progress"
+            class="group flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-left transition hover:border-amber-500/50"
+          >
+            <div>
+              <div class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+                In-Progress
+              </div>
+              <div id="count-in-progress" class="mt-2 text-3xl font-bold text-white">0</div>
+            </div>
+            <span class="rounded-xl bg-amber-500/10 p-3 text-amber-400 border border-amber-500/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-summary-status="resolved"
+            class="group flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-left transition hover:border-emerald-500/50"
+          >
+            <div>
+              <div class="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Resolved
+              </div>
+              <div id="count-resolved" class="mt-2 text-3xl font-bold text-white">0</div>
+            </div>
+            <span class="rounded-xl bg-emerald-500/10 p-3 text-emerald-400 border border-emerald-500/20">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Filters & Actions Bar -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <!-- Search -->
+              <div class="relative flex-1 min-w-[210px]">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                </svg>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Search title or project..."
+                  class="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+
+              <!-- Status Filter -->
+              <select
+                id="filter-status"
+                aria-label="Filter by status"
+                class="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="all">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="in-progress">In-Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+
+              <!-- Priority Filter -->
+              <select
+                id="filter-priority"
+                aria-label="Filter by priority"
+                class="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+
+              <!-- Sort -->
+              <select
+                id="filter-sort"
+                aria-label="Sort issues"
+                class="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="latest">Sort: Latest</option>
+                <option value="oldest">Sort: Oldest</option>
+                <option value="priority">Sort: Priority</option>
+              </select>
+            </div>
+
+            <button
+              id="open-new-issue-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-600/20 transition hover:bg-indigo-500 shrink-0"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              New Issue
+            </button>
+          </div>
+        </div>
+
+        <!-- Issues List -->
+        <div id="issues-loading" class="hidden py-12 text-center text-sm text-slate-400">
+          Loading issues...
+        </div>
+
+        <div id="issues-empty" class="hidden rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-14 text-center">
+          <p class="text-sm font-medium text-slate-300">No issues match your current filters.</p>
+          <p class="mt-1 text-xs text-slate-500">Create a new issue or clear active filters to view all tickets.</p>
+          <div class="mt-4 flex items-center justify-center gap-3">
+            <button
+              id="clear-filters-btn"
+              type="button"
+              class="rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            >
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <div id="issues-list" class="space-y-3"></div>
+
+        <!-- Pagination -->
+        <div id="pagination-bar" class="hidden items-center justify-between pt-2 text-xs text-slate-400">
+          <span id="pagination-summary"></span>
+          <div class="flex items-center gap-2">
+            <button
+              id="prev-page-btn"
+              type="button"
+              class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 transition hover:border-slate-700 disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span id="pagination-page-label" class="px-2 text-slate-300"></span>
+            <button
+              id="next-page-btn"
+              type="button"
+              class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 font-medium text-slate-200 transition hover:border-slate-700 disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- New Issue Modal -->
+    <div
+      id="issue-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="issue-modal-title"
+    >
+      <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div class="mb-5 flex items-center justify-between">
+          <h2 id="issue-modal-title" class="text-lg font-semibold text-white">Create New Issue</h2>
+          <button
+            id="close-modal-btn"
+            type="button"
+            aria-label="Close modal"
+            class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          >
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div
+          id="modal-error"
+          class="mb-4 hidden rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+        ></div>
+
+        <form id="new-issue-form" class="space-y-4">
+          <div>
+            <label for="issue-title" class="mb-1.5 block text-xs font-medium text-slate-300">Title *</label>
+            <input
+              id="issue-title"
+              type="text"
+              required
+              maxlength="120"
+              placeholder="e.g., Fix memory leak in queue worker"
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="sm:col-span-1">
+              <label for="issue-project" class="mb-1.5 block text-xs font-medium text-slate-300">Project *</label>
+              <input
+                id="issue-project"
+                type="text"
+                required
+                maxlength="60"
+                placeholder="Core API"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="issue-priority" class="mb-1.5 block text-xs font-medium text-slate-300">Priority</label>
+              <select
+                id="issue-priority"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="issue-status" class="mb-1.5 block text-xs font-medium text-slate-300">Status</label>
+              <select
+                id="issue-status"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="open" selected>Open</option>
+                <option value="in-progress">In-Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="issue-description" class="mb-1.5 block text-xs font-medium text-slate-300">Description</label>
+            <textarea
+              id="issue-description"
+              rows="3"
+              maxlength="2000"
+              placeholder="Steps to reproduce, logs, or acceptance criteria..."
+              class="w-full rounded-xl border border-slate-700/80 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              id="cancel-modal-btn"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              id="create-issue-submit"
+              type="submit"
+              class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+            >
+              Create Issue
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div
+      id="toast"
+      class="pointer-events-none fixed bottom-5 right-5 z-50 hidden rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-medium text-slate-100 shadow-xl"
+    ></div>
+
+    <script>
+      const TOKEN_KEY = 'trackdesk_token';
+      const USER_KEY = 'trackdesk_user';
+
+      const state = {
+        mode: 'login',
+        token: localStorage.getItem(TOKEN_KEY) || '',
+        user: (() => {
+          try {
+            return JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+          } catch {
+            return null;
+          }
+        })(),
+        search: '',
+        status: 'all',
+        priority: 'all',
+        sort: 'latest',
+        page: 1,
+        limit: 10,
+        issues: [],
+        numOfPages: 1,
+        totalIssues: 0,
+      };
+
+      const el = {
+        authView: document.getElementById('auth-view'),
+        dashboardView: document.getElementById('dashboard-view'),
+        headerUserControls: document.getElementById('header-user-controls'),
+        headerUserName: document.getElementById('header-user-name'),
+        logoutBtn: document.getElementById('logout-btn'),
+        demoLoginBtn: document.getElementById('demo-login-btn'),
+        demoBtnLabel: document.getElementById('demo-btn-label'),
+        tabLogin: document.getElementById('tab-login'),
+        tabRegister: document.getElementById('tab-register'),
+        authForm: document.getElementById('auth-form'),
+        authNameGroup: document.getElementById('auth-name-group'),
+        authName: document.getElementById('auth-name'),
+        authEmail: document.getElementById('auth-email'),
+        authPassword: document.getElementById('auth-password'),
+        authSubmitBtn: document.getElementById('auth-submit-btn'),
+        authError: document.getElementById('auth-error'),
+        countOpen: document.getElementById('count-open'),
+        countInProgress: document.getElementById('count-in-progress'),
+        countResolved: document.getElementById('count-resolved'),
+        searchInput: document.getElementById('search-input'),
+        filterStatus: document.getElementById('filter-status'),
+        filterPriority: document.getElementById('filter-priority'),
+        filterSort: document.getElementById('filter-sort'),
+        issuesLoading: document.getElementById('issues-loading'),
+        issuesEmpty: document.getElementById('issues-empty'),
+        issuesList: document.getElementById('issues-list'),
+        clearFiltersBtn: document.getElementById('clear-filters-btn'),
+        paginationBar: document.getElementById('pagination-bar'),
+        paginationSummary: document.getElementById('pagination-summary'),
+        paginationPageLabel: document.getElementById('pagination-page-label'),
+        prevPageBtn: document.getElementById('prev-page-btn'),
+        nextPageBtn: document.getElementById('next-page-btn'),
+        issueModal: document.getElementById('issue-modal'),
+        openNewIssueBtn: document.getElementById('open-new-issue-btn'),
+        closeModalBtn: document.getElementById('close-modal-btn'),
+        cancelModalBtn: document.getElementById('cancel-modal-btn'),
+        newIssueForm: document.getElementById('new-issue-form'),
+        issueTitle: document.getElementById('issue-title'),
+        issueProject: document.getElementById('issue-project'),
+        issuePriority: document.getElementById('issue-priority'),
+        issueStatus: document.getElementById('issue-status'),
+        issueDescription: document.getElementById('issue-description'),
+        createIssueSubmit: document.getElementById('create-issue-submit'),
+        modalError: document.getElementById('modal-error'),
+        toast: document.getElementById('toast'),
+      };
+
+      const PRIORITY_STYLES = {
+        critical: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        high: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+        medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        low: 'bg-slate-700/40 text-slate-300 border-slate-600/50',
+      };
+
+      const STATUS_STYLES = {
+        open: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        'in-progress': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        resolved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      };
+
+      const NEXT_STATUS = {
+        open: 'in-progress',
+        'in-progress': 'resolved',
+        resolved: 'open',
+      };
+
+      const NEXT_STATUS_LABEL = {
+        open: 'Start Progress',
+        'in-progress': 'Mark Resolved',
+        resolved: 'Reopen',
+      };
+
+      let toastTimer = null;
+      let searchTimer = null;
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      function formatDate(isoString) {
+        if (!isoString) return '';
+        const date = new Date(isoString);
+        return date.toLocaleDateString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      }
+
+      function setSession(token, user) {
+        state.token = token;
+        state.user = user;
+        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        renderShell();
+      }
+
+      function clearSession() {
+        state.token = '';
+        state.user = null;
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        renderShell();
+      }
+
+      async function apiFetch(url, options = {}) {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        };
+        if (state.token) {
+          headers.Authorization = `Bearer ${state.token}`;
+        }
+
+        const res = await fetch(url, { ...options, headers });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401 && state.token) {
+          clearSession();
+          throw new Error(data.msg || 'Session expired. Please sign in again.');
+        }
+
+        if (!res.ok) {
+          throw new Error(data.msg || 'Request failed');
+        }
+
+        return data;
+      }
+
+      function setAuthMode(mode) {
+        state.mode = mode;
+        el.authError.classList.add('hidden');
+        if (mode === 'register') {
+          el.tabRegister.className = 'rounded-lg py-2 text-xs font-semibold transition bg-slate-800 text-white';
+          el.tabLogin.className = 'rounded-lg py-2 text-xs font-semibold transition text-slate-400 hover:text-slate-200';
+          el.authNameGroup.classList.remove('hidden');
+          el.authName.required = true;
+          el.authSubmitBtn.textContent = 'Create Account';
+        } else {
+          el.tabLogin.className = 'rounded-lg py-2 text-xs font-semibold transition bg-slate-800 text-white';
+          el.tabRegister.className = 'rounded-lg py-2 text-xs font-semibold transition text-slate-400 hover:text-slate-200';
+          el.authNameGroup.classList.add('hidden');
+          el.authName.required = false;
+          el.authSubmitBtn.textContent = 'Sign In';
+        }
+      }
+
+      function renderShell() {
+        const isAuthed = Boolean(state.token);
+        if (isAuthed) {
+          el.authView.classList.add('hidden');
+          el.dashboardView.classList.remove('hidden');
+          el.headerUserControls.classList.remove('hidden');
+          el.headerUserControls.classList.add('flex');
+          el.headerUserName.textContent = state.user?.name || state.user?.email || 'Account';
+          loadIssues();
+        } else {
+          el.dashboardView.classList.add('hidden');
+          el.authView.classList.remove('hidden');
+          el.headerUserControls.classList.add('hidden');
+          el.headerUserControls.classList.remove('flex');
+        }
+      }
+
+      async function loadIssues() {
+        el.issuesLoading.classList.remove('hidden');
+        el.issuesEmpty.classList.add('hidden');
+
+        const params = new URLSearchParams({
+          page: String(state.page),
+          limit: String(state.limit),
+          sort: state.sort,
+        });
+        if (state.search.trim()) params.set('search', state.search.trim());
+        if (state.status !== 'all') params.set('status', state.status);
+        if (state.priority !== 'all') params.set('priority', state.priority);
+
+        try {
+          const data = await apiFetch(`/api/v1/issues?${params.toString()}`);
+          if (data.issues.length === 0 && state.page > 1) {
+            state.page -= 1;
+            return loadIssues();
+          }
+
+          state.issues = data.issues || [];
+          state.totalIssues = data.totalIssues || 0;
+          state.numOfPages = Math.max(1, data.numOfPages || 1);
+
+          el.countOpen.textContent = data.statusCounts?.open ?? 0;
+          el.countInProgress.textContent = data.statusCounts?.['in-progress'] ?? 0;
+          el.countResolved.textContent = data.statusCounts?.resolved ?? 0;
+
+          renderIssues();
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          el.issuesLoading.classList.add('hidden');
+        }
+      }
+
+      function renderIssues() {
+        if (state.issues.length === 0) {
+          el.issuesList.innerHTML = '';
+          el.issuesEmpty.classList.remove('hidden');
+          el.paginationBar.classList.add('hidden');
+          return;
+        }
+
+        el.issuesEmpty.classList.add('hidden');
+        el.issuesList.innerHTML = state.issues
+          .map((issue) => {
+            const priorityClass = PRIORITY_STYLES[issue.priority] || PRIORITY_STYLES.medium;
+            const statusClass = STATUS_STYLES[issue.status] || STATUS_STYLES.open;
+            const nextStatus = NEXT_STATUS[issue.status] || 'open';
+            const nextLabel = NEXT_STATUS_LABEL[issue.status] || 'Toggle Status';
+
+            return `
+              <article class="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 sm:p-5 transition hover:border-slate-700">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div class="min-w-0 flex-1 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${priorityClass}">
+                        ${escapeHtml(issue.priority)}
+                      </span>
+                      <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${statusClass}">
+                        ${escapeHtml(issue.status)}
+                      </span>
+                      <span class="inline-flex items-center rounded-md bg-slate-800/90 border border-slate-700/70 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+                        ${escapeHtml(issue.project)}
+                      </span>
+                      <span class="text-[11px] text-slate-500">
+                        ${escapeHtml(formatDate(issue.createdAt))}
+                      </span>
+                    </div>
+
+                    <h3 class="text-base font-semibold text-white break-words">
+                      ${escapeHtml(issue.title)}
+                    </h3>
+
+                    ${
+                      issue.description
+                        ? `<p class="text-sm text-slate-400 leading-relaxed break-words">${escapeHtml(issue.description)}</p>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-2 pt-1 sm:pt-0">
+                    <button
+                      type="button"
+                      data-action="toggle-status"
+                      data-id="${escapeHtml(issue._id)}"
+                      data-next-status="${escapeHtml(nextStatus)}"
+                      class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-500/20 hover:text-indigo-200"
+                    >
+                      ${escapeHtml(nextLabel)}
+                    </button>
+                    <button
+                      type="button"
+                      data-action="delete"
+                      data-id="${escapeHtml(issue._id)}"
+                      class="rounded-xl border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        if (state.numOfPages > 1 || state.totalIssues > 0) {
+          el.paginationBar.classList.remove('hidden');
+          el.paginationBar.classList.add('flex');
+          el.paginationSummary.textContent = `Showing ${state.issues.length} of ${state.totalIssues} issue${state.totalIssues === 1 ? '' : 's'}`;
+          el.paginationPageLabel.textContent = `Page ${state.page} of ${state.numOfPages}`;
+          el.prevPageBtn.disabled = state.page <= 1;
+          el.nextPageBtn.disabled = state.page >= state.numOfPages;
+        }
+      }
+
+      function openModal() {
+        el.modalError.classList.add('hidden');
+        el.newIssueForm.reset();
+        el.issuePriority.value = 'medium';
+        el.issueStatus.value = 'open';
+        el.issueModal.classList.remove('hidden');
+        el.issueModal.classList.add('flex');
+        el.issueTitle.focus();
+      }
+
+      function closeModal() {
+        el.issueModal.classList.add('hidden');
+        el.issueModal.classList.remove('flex');
+      }
+
+      // Event listeners
+      el.tabLogin.addEventListener('click', () => setAuthMode('login'));
+      el.tabRegister.addEventListener('click', () => setAuthMode('register'));
+
+      el.demoLoginBtn.addEventListener('click', async () => {
+        el.authError.classList.add('hidden');
+        el.demoLoginBtn.disabled = true;
+        el.demoBtnLabel.textContent = 'Starting demo workspace...';
+        try {
+          const data = await apiFetch('/api/v1/auth/demo', { method: 'POST' });
+          setSession(data.token, data.user);
+          showToast('Signed in to demo workspace');
+        } catch (err) {
+          el.authError.textContent = err.message;
+          el.authError.classList.remove('hidden');
+        } finally {
+          el.demoLoginBtn.disabled = false;
+          el.demoBtnLabel.textContent = 'Try Demo Account (1-Click)';
+        }
+      });
+
+      el.authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        el.authError.classList.add('hidden');
+        el.authSubmitBtn.disabled = true;
+
+        const endpoint = state.mode === 'register' ? '/api/v1/auth/register' : '/api/v1/auth/login';
+        const payload = {
+          email: el.authEmail.value.trim(),
+          password: el.authPassword.value,
+        };
+        if (state.mode === 'register') {
+          payload.name = el.authName.value.trim();
+        }
+
+        try {
+          const data = await apiFetch(endpoint, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          setSession(data.token, data.user);
+          el.authForm.reset();
+        } catch (err) {
+          el.authError.textContent = err.message;
+          el.authError.classList.remove('hidden');
+        } finally {
+          el.authSubmitBtn.disabled = false;
+        }
+      });
+
+      el.logoutBtn.addEventListener('click', () => {
+        clearSession();
+        showToast('Signed out');
+      });
+
+      el.searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          state.search = e.target.value;
+          state.page = 1;
+          loadIssues();
+        }, 250);
+      });
+
+      el.filterStatus.addEventListener('change', (e) => {
+        state.status = e.target.value;
+        state.page = 1;
+        loadIssues();
+      });
+
+      el.filterPriority.addEventListener('change', (e) => {
+        state.priority = e.target.value;
+        state.page = 1;
+        loadIssues();
+      });
+
+      el.filterSort.addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        state.page = 1;
+        loadIssues();
+      });
+
+      document.querySelectorAll('[data-summary-status]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const target = card.getAttribute('data-summary-status');
+          state.status = state.status === target ? 'all' : target;
+          el.filterStatus.value = state.status;
+          state.page = 1;
+          loadIssues();
+        });
+      });
+
+      el.clearFiltersBtn.addEventListener('click', () => {
+        state.search = '';
+        state.status = 'all';
+        state.priority = 'all';
+        state.sort = 'latest';
+        state.page = 1;
+        el.searchInput.value = '';
+        el.filterStatus.value = 'all';
+        el.filterPriority.value = 'all';
+        el.filterSort.value = 'latest';
+        loadIssues();
+      });
+
+      el.prevPageBtn.addEventListener('click', () => {
+        if (state.page > 1) {
+          state.page -= 1;
+          loadIssues();
+        }
+      });
+
+      el.nextPageBtn.addEventListener('click', () => {
+        if (state.page < state.numOfPages) {
+          state.page += 1;
+          loadIssues();
+        }
+      });
+
+      el.openNewIssueBtn.addEventListener('click', openModal);
+      el.closeModalBtn.addEventListener('click', closeModal);
+      el.cancelModalBtn.addEventListener('click', closeModal);
+      el.issueModal.addEventListener('click', (e) => {
+        if (e.target === el.issueModal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.issueModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      el.newIssueForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        el.modalError.classList.add('hidden');
+        el.createIssueSubmit.disabled = true;
+
+        try {
+          await apiFetch('/api/v1/issues', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: el.issueTitle.value.trim(),
+              project: el.issueProject.value.trim(),
+              priority: el.issuePriority.value,
+              status: el.issueStatus.value,
+              description: el.issueDescription.value.trim(),
+            }),
+          });
+          closeModal();
+          state.page = 1;
+          await loadIssues();
+          showToast('Issue created');
+        } catch (err) {
+          el.modalError.textContent = err.message;
+          el.modalError.classList.remove('hidden');
+        } finally {
+          el.createIssueSubmit.disabled = false;
+        }
+      });
+
+      el.issuesList.addEventListener('click', async (e) => {
+        const button = e.target.closest('button[data-action]');
+        if (!button) return;
+
+        const action = button.getAttribute('data-action');
+        const id = button.getAttribute('data-id');
+        if (!id) return;
+
+        if (action === 'toggle-status') {
+          const nextStatus = button.getAttribute('data-next-status');
+          button.disabled = true;
+          try {
+            await apiFetch(`/api/v1/issues/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            await loadIssues();
+            showToast(`Status updated to ${nextStatus}`);
+          } catch (err) {
+            showToast(err.message);
+            button.disabled = false;
+          }
+        } else if (action === 'delete') {
+          button.disabled = true;
+          try {
+            await apiFetch(`/api/v1/issues/${encodeURIComponent(id)}`, {
+              method: 'DELETE',
+            });
+            await loadIssues();
+            showToast('Issue deleted');
+          } catch (err) {
+            showToast(err.message);
+            button.disabled = false;
+          }
+        }
+      });
+
+      // Init
+      setAuthMode('login');
+      renderShell();
+    </script>
+  </body>
+</html>
